@@ -1,6 +1,6 @@
 # Humanitarian Tracker
 
-Production hosting for https://humanitariantracker.org/.
+Production hosting for https://www.humanitariantracker.org/.
 
 Static site served from main at repository root. Hourly workflow refreshes aggregate dashboard figures without collecting personal information.
 
