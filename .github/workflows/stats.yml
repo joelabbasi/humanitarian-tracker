@@ -1,0 +1,32 @@
+name: Refresh dashboard figures
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: refresh-stats
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refresh aggregate figures
+        run: python scripts/refresh_stats.py data/stats.json
+      - name: Publish updated snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/stats.json; then exit 0; fi
+          git config user.name "Humanitarian Tracker Updates"
+          git config user.email "updates@users.noreply.github.com"
+          git add data/stats.json
+          git commit -m "Refresh dashboard figures"
+          git push
+          gh api --method POST repos/${{ github.repository }}/pages/builds
